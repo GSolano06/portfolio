@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finite state machines | Gabriel Solano</title>
+<meta name="description" content="A sequence detector and a vending-machine controller in VHDL, with K-maps, state diagram, simulations, and one-hot encoding.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="index.html">Gabriel Solano</a>
+<nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="projects.html" aria-current="page">Projects</a></li><li><a href="about.html">About</a></li></ul></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<p class="crumb"><a href="projects.html">Projects</a> / Finite state machines</p>
+<h1>Finite state machines</h1>
+<p class="sub">Digital Circuits and Systems, Lab 11, Nov 2026</p>
+<p class="lede">Two state machines in VHDL on an Intel MAX 10 FPGA: a sequence detector built from D flip-flops, and a vending-machine controller with one-hot state LEDs and credit displays.</p>
+<dl class="facts"><div><dt>Designs</dt><dd>Sequence detector and vending-machine controller</dd></div><div><dt>Styles</dt><dd>Structural (flip-flops and gates) and behavioral (state type with two processes)</dd></div><div><dt>Board features</dt><dd>Debounced clock button, one-hot state LEDs, seven-segment displays</dd></div><div><dt>Tools</dt><dd>VHDL, Quartus Prime, ModelSim</dd></div></dl>
+<h2>Sequence detector</h2>
+<p>The detector has three states, assigned as 00, 10, and 01 in two D flip-flops, and its output z rises once the input w has been 1 on two clock edges in a row. State 11 never occurs, so I treated it as a don't-care, which simplified the logic. I derived the flip-flop inputs with K-maps.</p>
+<pre class="eq">D1 = y1'·y2'·w
+D2 = y2·w + y1·w
+z  = y2</pre>
+<figure><img src="fsm-seq-kmaps.png" alt="Hand-drawn K-maps for D1, D2, and z with grouped ones and the simplified equations underneath." loading="lazy"><figcaption>K-maps for the flip-flop inputs and the output.</figcaption></figure>
+<p>I built it structurally, with two D flip-flops and a few gates, and simulated it with the input sequence from the lab and a reset in the middle of the run. For the board, a debouncer cleans up the push-button so it can act as the clock.</p>
+<figure><img src="fsm-seq-rtl.png" alt="RTL viewer diagram with two D flip-flops, an AND gate and an OR gate for the next-state logic, and a debounce block on the clock input." loading="lazy"><figcaption>RTL view: two D flip-flops, the next-state gates, and a debouncer on the manual clock.</figcaption></figure>
+<h2>Vending-machine controller</h2>
+<p>The controller accepts nickels (N) and dimes (D) and tracks the credit from 0 to 25 cents in six states. The output z turns on once the credit reaches 20 cents. On the next clock edge the machine subtracts those 20 cents and carries any extra credit into the next state, so a coin that overshoots is not lost.</p>
+<p>When both coins arrive at once, I chose to stay in the current state, which signals that no change was made.</p>
+<figure><img src="fsm-vending-diagram.png" alt="State diagram with six states, S0 at 0 cents to S5 at 25 cents, and arrows labeled with the D and N coin inputs. States S4 and S5 have output 1." loading="lazy"><figcaption>State diagram for the controller. S4 and S5 (20 and 25 cents) assert the output.</figcaption></figure>
+<p>I wrote it in behavioral VHDL: an enumerated state type, one process for the state register with an active-low synchronous reset, and one for the next-state and output logic. The six states show on one-hot LEDs, and two seven-segment displays show the credit in cents.</p>
+<figure><img src="fsm-vending-sim.png" alt="ModelSim waveform with the D and N coin inputs, the output Z, and the present and next state moving through the states ST0 to ST5." loading="lazy"><figcaption>ModelSim waveform. The coin inputs move the machine through its states, and Z rises when the credit reaches 20 cents.</figcaption></figure>
+<h2>State encoding</h2>
+<p>Quartus implemented the six states one-hot, with one flip-flop for each state, while a binary encoding would need only three. One-hot makes each state a single bit, so the next-state logic stays shallow and the clock can run faster. Binary uses fewer flip-flops and scales better as states are added.</p>
+<figure><img src="fsm-vending-viewer.png" alt="State machine viewer diagram showing states ST0 to ST5 with arrows for every transition." loading="lazy"><figcaption>Quartus's state machine viewer for the controller.</figcaption></figure>
+<ul class="links"><li><a href="projects.html">All projects</a></li><li><a href="counters-display.html">Previous: counters and the rotating display</a></li><li><a href="simple-cpu.html">Next: the simple CPU</a></li></ul>
+</div></main>
+<footer class="site"><div class="wrap">Gabriel Solano, Electrical Engineering, University of Pittsburgh, class of 2029</div></footer>
+
+</body>
+</html>

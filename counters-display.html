@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counters, clocks, and a rotating message display | Gabriel Solano</title>
+<meta name="description" content="A BCD counter in structural and behavioral VHDL, a stopwatch with derived clocks, and a rotating message display.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="index.html">Gabriel Solano</a>
+<nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="projects.html" aria-current="page">Projects</a></li><li><a href="about.html">About</a></li></ul></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<p class="crumb"><a href="projects.html">Projects</a> / Counters, clocks, and a rotating display</p>
+<h1>Counters, clocks, and a rotating message display</h1>
+<p class="sub">Digital Circuits and Systems, Lab 10, Nov 2026</p>
+<p class="lede">Three sequential designs in VHDL on an Intel MAX 10 FPGA: a BCD counter built two ways, a stopwatch driven by derived clocks, and a message that scrolls across six seven-segment displays.</p>
+<dl class="facts"><div><dt>Designs</dt><dd>BCD counter, stopwatch, rotating message display</dd></div><div><dt>Board clock</dt><dd>50 MHz, divided down in VHDL</dd></div><div><dt>Techniques</dt><dd>K-map state logic, clock division, ring counter, shift-register chain</dd></div><div><dt>Tools</dt><dd>VHDL, Quartus Prime, ModelSim</dd></div></dl>
+<h2>BCD counter</h2>
+<p>A BCD counter counts 0 to 9 and then rolls over to 0. I built it twice. In the structural version I derived the next-state equations for four D flip-flops with K-maps, as the sketch shows. In the behavioral version I wrote the count as an unsigned value with an if statement for the rollover, and added a debouncer so a push-button can step the count and a decoder to show the digit.</p>
+<figure><img src="counters-bcd-kmaps.png" alt="Hand-drawn state transition table for the BCD counter, four K-maps for D3 to D0, and a circuit diagram of four D flip-flops." loading="lazy"><figcaption>State table and K-maps for the four flip-flop inputs, with the circuit drawing.</figcaption></figure>
+<div class="figs">
+<figure><img src="counters-rtl-structural.png" alt="RTL viewer diagram of four D flip-flops with AND and OR gates producing the next-state inputs." loading="lazy"><figcaption>RTL view of the structural counter.</figcaption></figure>
+<figure><img src="counters-rtl-behavioral.png" alt="RTL viewer diagram with a debounce block, an adder and comparator feeding a register, and a hexadecimal display decoder." loading="lazy"><figcaption>RTL view of the behavioral counter, with the debouncer and the display decoder.</figcaption></figure>
+</div>
+<figure><img src="counters-sim.png" alt="ModelSim waveform with the clock, the active-low clear, and the 4-bit count going from 0000 up to 1001, rolling over to 0000, and returning to 0000 when clear is asserted." loading="lazy"><figcaption>Structural counter in ModelSim. The top row is the clock and the second is the active-low clear. The count rolls over from 1001 to 0000, and clear returns it to 0000.</figcaption></figure>
+<h2>Stopwatch</h2>
+<p>The board clock runs at 50 MHz, far too fast to watch. A fast counter counts to 249,999 and then toggles a derived clock, which gives about 100 Hz. That clock drives the first digit, and each later digit runs on a slower clock toggled by the digit before it, which rolls over at 9. Clear and enable inputs control the whole chain. Because the threshold follows from the clock frequency by simple arithmetic, I could also run the stopwatch in two modes: a one-second mode, and a mode where the first two displays show hundredths and tenths of a second.</p>
+<p>The RTL view shows what the many processes turn into. Each one is the same set of hardware: a register, an adder, a comparator, and a multiplexer. The nested if statements become parallel comparators and multiplexers and not sequential steps, and each digit runs on a derived clock and not the system clock.</p>
+<h2>Rotating message display</h2>
+<p>A message scrolls across six seven-segment displays. Four pieces make it work:</p>
+<ul>
+<li>A one-second wave generator divides the 50 MHz clock to one rising edge per second.</li>
+<li>A ring counter tracks the position in the message and wraps around at the end. It has pause and clear inputs.</li>
+<li>A selector picks the current character from the message.</li>
+<li>A chain of six 8-bit registers shifts the characters along, and a decoder for each display turns its register into segment signals.</li>
+</ul>
+<figure><img src="counters-ring-sim.png" alt="ModelSim waveform of the ring counter with clock, pause, clear, and the position counting 0 to 4, holding while pause is high, returning to 0 on clear, and wrapping from 4 to 0." loading="lazy"><figcaption>Ring counter in ModelSim. The position holds while pause is high, returns to 0 on clear, and wraps from the last position (4) to 0.</figcaption></figure>
+<p>For the lab's extension prompt I proposed a switch that reverses the scroll direction, working like the pause switch.</p>
+<ul class="links"><li><a href="projects.html">All projects</a></li><li><a href="bcd-adder.html">Previous: the BCD adder</a></li><li><a href="state-machines.html">Next: finite state machines</a></li></ul>
+</div></main>
+<footer class="site"><div class="wrap">Gabriel Solano, Electrical Engineering, University of Pittsburgh, class of 2029</div></footer>
+
+</body>
+</html>

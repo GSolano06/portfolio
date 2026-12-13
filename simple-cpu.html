@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A simple CPU in VHDL | Gabriel Solano</title>
+<meta name="description" content="A simple processor in VHDL with an FSM control unit, an ALU, eight registers, and a ROM program, on an Intel MAX 10 FPGA.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="index.html">Gabriel Solano</a>
+<nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="projects.html" aria-current="page">Projects</a></li><li><a href="about.html">About</a></li></ul></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<p class="crumb"><a href="projects.html">Projects</a> / Simple CPU</p>
+<h1>A simple CPU in VHDL</h1>
+<p class="sub">Digital Circuits and Systems, Lab 12, Dec 2026</p>
+<p class="lede">A small processor written in VHDL that runs a program stored in memory and shows its results on seven-segment displays on an Intel MAX 10 FPGA.</p>
+<dl class="facts"><div><dt>Instructions</dt><dd>Eight: move, move immediate, add, subtract, multiply, divide, increment, decrement</dd></div><div><dt>Registers</dt><dd>Eight general registers (R0 to R7), plus an instruction register and two working registers</dd></div><div><dt>Word size</dt><dd>9 bits</dd></div><div><dt>Control</dt><dd>A finite state machine with six states (T0 to T4, and an error state)</dd></div><div><dt>Tools</dt><dd>VHDL, Quartus Prime, ModelSim</dd></div></dl>
+<h2>How it works</h2>
+<p>Every instruction is a 9-bit word with an instruction code and two register fields. The control unit steps through states. First it loads the instruction into an instruction register, then it asserts the signals that move data between registers over a shared 9-bit bus. A bus multiplexer chooses which register drives the bus, and decoders turn the 3-bit register fields into one-hot enable signals.</p>
+<figure><img src="cpu-rtl.png" alt="RTL viewer diagram of the processor: an instruction register and control unit on the left, eight registers in a column on the right, working registers A and G, an adder and subtractor, and a bus multiplexer feeding the bus." loading="lazy"><figcaption>RTL view of the first version of the processor: the control unit, instruction register, eight registers, the A and G working registers, an adder and subtractor, and the bus multiplexer.</figcaption></figure>
+<figure class="narrow"><img src="cpu-fsm.png" alt="State machine viewer diagram with four states, T0 to T3, in a loop." loading="lazy"><figcaption>State machine viewer for the first control unit. States T0 to T3 step through one instruction.</figcaption></figure>
+<h2>The enhanced processor</h2>
+<p>I extended the processor with multiplication, division, increment, and decrement. The ALU can add, subtract, multiply a 4-bit pair of operands, and divide, returning a quotient and a remainder. The control unit gained a fifth state for increment and decrement, and an error state that catches a multiply or divide whose operand is 0 or above 9. The board's displays show the processor's phase, register values, and ALU results as it runs.</p>
+<h2>Running a program from memory</h2>
+<p>In the last part I connected the processor to a 32-word memory. A 5-bit counter supplies the address, a debounced button steps the clock, and the memory feeds the next instruction word to the processor.</p>
+<p>My program spells my assigned word, C0dE5, across five seven-segment displays. It loads two values with immediate instructions, builds the other characters from them with moves, increments, and adds, and then clears every register back to zero. Each display shows a register's value in hexadecimal, so 12 shows as C and 13 shows as d.</p>
+<figure><img src="cpu-memory-rtl.png" alt="RTL viewer diagram with two debounce blocks, an address counter, an instruction memory, and the processor block with display outputs." loading="lazy"><figcaption>RTL view of the memory-fed design: two debouncers, the address counter, the instruction memory, and the processor with its display outputs.</figcaption></figure>
+<h2>A limitation I noticed</h2>
+<p>One reset switch resets the state machine, clears every register, and rewinds the address counter together. If I press the step button once too often and the memory gets out of step with the state machine, I can't rewind only the address counter. The reset also erases the registers, so I have to replay the whole program.</p>
+<ul class="links"><li><a href="projects.html">All projects</a></li><li><a href="state-machines.html">Previous: finite state machines</a></li></ul>
+</div></main>
+<footer class="site"><div class="wrap">Gabriel Solano, Electrical Engineering, University of Pittsburgh, class of 2029</div></footer>
+
+</body>
+</html>
